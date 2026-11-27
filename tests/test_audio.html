@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><script type=module>
+import { AudioEngine } from '../js/audio.js';
+const out={};
+try{
+ const a=new AudioEngine('../audio/'); await a.init();
+ out.durations=Object.fromEntries(Object.entries(a.buffers).map(([k,b])=>[k,+b.duration.toFixed(3)]));
+ await a.togglePlay(); await new Promise(r=>setTimeout(r,800));
+ out.state=a.ctx.state; out.level=+a.getLevel().toFixed(3);
+ out.guitarOn=a.toggleTrack('guitar'); await new Promise(r=>setTimeout(r,200));
+ out.guitarGain=a.gains.guitar.gain.value;
+ out.paused=!(await a.togglePlay()); out.stateAfterPause=a.ctx.state;
+ out.resumed=await a.togglePlay();
+ out.ok=true;
+}catch(e){out.error=String(e)}
+document.title=JSON.stringify(out);
+</script>

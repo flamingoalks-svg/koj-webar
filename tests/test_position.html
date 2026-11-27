@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><script type=module>
+import { AudioEngine } from '../js/audio.js';
+const a=new AudioEngine('../audio/'); await a.init(); await a.togglePlay();
+await new Promise(r=>setTimeout(r,1100)); const p1=a.getPosition();
+await a.togglePlay(); await new Promise(r=>setTimeout(r,500)); const p2=a.getPosition();
+document.title=JSON.stringify({afterPlay1s:+p1.toFixed(3), duringPause:+p2.toFixed(3), loopEnd:+a.loopEnd.toFixed(3)});
+</script>

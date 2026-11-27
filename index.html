@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Виртуальная сцена WebAR</title>
+  <style>
+    :root { --bg: #0d0d14; --fg: #f2f2f7; --accent: #e98fb6; --on-accent: #1a0d14; --panel: rgba(15, 15, 22, 0.82); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    canvas { display: block; touch-action: none; }
+    .hidden { display: none !important; }
+    #overlay { position: fixed; inset: 0; pointer-events: none; }
+    #overlay > * { pointer-events: auto; }
+
+    #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 16px; padding: 24px; text-align: center;
+      background: radial-gradient(circle at 50% 30%, #2b1522, #000 70%); }
+    #start h1 { margin: 0; font-size: 26px; }
+    #start p { margin: 0; max-width: 420px; opacity: 0.85; line-height: 1.4; }
+    .big { min-width: 240px; padding: 14px 20px; border: 0; border-radius: 12px; font-size: 17px;
+      font-weight: 600; color: var(--on-accent); background: var(--accent); }
+    .big.secondary { background: #3a3a4a; color: var(--fg); }
+    #logo { width: 168px; height: 168px; border-radius: 24px; object-fit: cover; }
+    .big:disabled { opacity: 0.4; }
+
+    #hint { position: fixed; top: 12px; left: 16px; right: 16px; padding: 10px 14px; border-radius: 10px;
+      background: var(--panel); text-align: center; font-size: 15px; }
+    #panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px 18px; background: var(--panel);
+      display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    button.ui { padding: 9px 12px; border: 0; border-radius: 9px; background: #34344a; color: var(--fg); font-size: 14px; }
+    button.ui.sel { background: var(--accent); color: var(--on-accent); }
+    .chip { padding: 7px 11px; border-radius: 999px; border: 2px solid var(--accent); background: transparent;
+      color: var(--fg); font-size: 14px; }
+    .chip.off { border-color: #555; color: #888; text-decoration: line-through; }
+    #dbg { position: fixed; top: 64px; left: 16px; font: 12px monospace; background: var(--panel); padding: 4px 8px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="overlay">
+    <div id="start">
+      <img id="logo" src="img/logo.jpg" alt="Логотип группы">
+      <h1>Виртуальная сцена</h1>
+      <p>Интерактивный мини-концерт в дополненной реальности. Нажимайте на музыканток, чтобы выключать и включать их партии.</p>
+      <button id="btn-ar" class="big" disabled>Поставить сцену в AR</button>
+      <button id="btn-3d" class="big secondary">3D-просмотр</button>
+      <p id="mode-info">Проверка поддержки AR…</p>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div id="hint"></div>
+      <div class="row">
+        <button class="chip" data-track="guitar">Гитара</button>
+        <button class="chip" data-track="bass">Бас</button>
+        <button class="chip" data-track="keys">Клавиши+вокал</button>
+        <button class="chip" data-track="drums">Барабаны</button>
+      </div>
+      <div class="row">
+        <button id="btn-play" class="ui">▶ Играть</button>
+        <button class="ui sel" data-preset="club">Клуб</button>
+        <button class="ui" data-preset="rock">Рок</button>
+        <button class="ui" data-preset="acoustic">Акустика</button>
+      </div>
+      <div class="row">
+        <button id="btn-smaller" class="ui" aria-label="Уменьшить">−</button>
+        <button id="btn-bigger" class="ui" aria-label="Увеличить">+</button>
+        <button id="btn-rotl" class="ui" aria-label="Повернуть влево">⟲</button>
+        <button id="btn-rotr" class="ui" aria-label="Повернуть вправо">⟳</button>
+        <button id="btn-replace" class="ui">Переставить</button>
+        <button id="btn-exit3d" class="ui hidden">Выход</button>
+      </div>
+    </div>
+
+    <div id="dbg" class="hidden"><div id="fps"></div><div id="loadtime"></div></div>
+  </div>
+
+  <script type="module">
+    if (new URLSearchParams(location.search).has('debug')) document.getElementById('dbg').classList.remove('hidden');
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
