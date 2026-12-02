@@ -1,7 +1,7 @@
-// Аудиомодуль: синхронное воспроизведение четырёх дорожек через Web Audio API.
+// Аудиомодуль: синхронное воспроизведение пяти дорожек через Web Audio API.
 // Каждая дорожка: AudioBufferSourceNode -> GainNode -> общий AnalyserNode -> выход.
 
-export const TRACKS = ['guitar', 'bass', 'keys', 'drums'];
+export const TRACKS = ['guitar', 'bass', 'vocal', 'keys', 'drums'];
 
 export class AudioEngine {
   constructor(basePath = 'audio/') {
@@ -22,7 +22,7 @@ export class AudioEngine {
   async init() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     // Частота 32 кГц совпадает с частотой файлов и уменьшает объём памяти
-    // под декодированные дорожки (4 × 3 мин) примерно в полтора раза
+    // под декодированные дорожки (5 × 3 мин) примерно в полтора раза
     try { this.ctx = new Ctx({ sampleRate: 32000 }); } catch { this.ctx = new Ctx(); }
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 256;

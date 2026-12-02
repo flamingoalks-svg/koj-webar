@@ -24,11 +24,13 @@ scene.add(sun);
 const { root, stage, floor, musicians, lights } = createStage();
 scene.add(root);
 
+
 const audio = new AudioEngine('audio/');
 // Ноты партий из проекта записи: анимация совпадает с игрой каждой партии
 let notes = null;
 fetch('audio/notes.json').then((r) => (r.ok ? r.json() : null)).then((d) => (notes = d)).catch(() => {});
 let preset = PRESETS.club;
+if (debug) window.__app = { renderer, scene, camera, musicians, stage, audio };
 let mode = null;          // 'ar' или '3d'
 let placed = false;       // сцена уже поставлена на поверхность
 let userScale = 1;
@@ -161,6 +163,7 @@ function start3D() {
   placed = true;
   camera.position.set(0, 0.35, 0.75);
   controls = controls || new OrbitControls(camera, renderer.domElement);
+  if (debug) window.__app.controls = controls;
   controls.target.set(0, 0.12, 0);
   controls.minDistance = 0.25;
   controls.maxDistance = 3;
@@ -282,7 +285,8 @@ renderer.setAnimationLoop((_, frame) => {
   if (debug) {
     frames++; fpsTime += dt;
     if (fpsTime >= 1) {
-      $('fps').textContent = `FPS: ${Math.round(frames / fpsTime)}`;
+      const ri = renderer.info.render;
+      $('fps').textContent = `FPS: ${Math.round(frames / fpsTime)} · вызовов: ${ri.calls} · треугольников: ${ri.triangles}`;
       frames = 0; fpsTime = 0;
     }
   }
